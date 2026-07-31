@@ -1,11 +1,13 @@
-const { kv } = require('@vercel/kv');
+const { Redis } = require('@upstash/redis');
+
+const redis = Redis.fromEnv();
 
 const KEY = 'liga-hebraica-categoria-b-v1';
 
 module.exports = async (req, res) => {
   if (req.method === 'GET') {
     try {
-      const data = await kv.get(KEY);
+      const data = await redis.get(KEY);
       res.status(200).json({ data: data || null });
     } catch (e) {
       console.error(e);
@@ -21,7 +23,7 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: 'Body inválido' });
         return;
       }
-      await kv.set(KEY, body);
+      await redis.set(KEY, body);
       res.status(200).json({ ok: true });
     } catch (e) {
       console.error(e);
